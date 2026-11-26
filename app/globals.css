@@ -1,0 +1,186 @@
+/*
+ * Tailwind layers.
+ * NOTE: @tailwind base (preflight) is intentionally NOT emitted because
+ * `preflight: false` is set in tailwind.config.ts — the Webflow stylesheets
+ * own the base reset. Only Tailwind components + utilities are included so
+ * they can be used for new UI without touching the ported design.
+ */
+@tailwind components;
+@tailwind utilities;
+
+/* Hide the "Made in Webflow" badge injected at runtime by webflow.js. */
+.w-webflow-badge {
+  display: none !important;
+}
+
+/*
+ * Single-page navigation: the navbar "About" and "My Work" links point to
+ * in-page anchors (/#about, /#projects). Offset the scroll target so the
+ * section heading isn't hidden behind the fixed navbar, and smooth-scroll
+ * as a fallback when the Lenis runtime isn't driving the jump.
+ */
+html {
+  scroll-behavior: smooth;
+}
+#about,
+#projects {
+  scroll-margin-top: 6rem;
+}
+
+/*
+ * Split hero (homepage only): the portrait photo becomes a column on the
+ * right and the copy sits on the left, instead of a full-bleed background
+ * image. Scoped to `.hero-section.hero-split` so other pages' heroes are
+ * untouched. The template's hero text is white (it sat over the image), so
+ * it is re-colored to the dark primary now that it sits on the light page.
+ */
+.hero-section.hero-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(28px, 4vw, 60px);
+  overflow: visible;
+  color: var(--_colors---primary, #0a0a0a);
+  padding-top: clamp(140px, 15vw, 196px);
+  padding-bottom: clamp(48px, 6vw, 80px);
+  padding-left: clamp(20px, 4vw, 64px);
+  padding-right: clamp(20px, 4vw, 64px);
+}
+/* copy column (left) */
+.hero-section.hero-split .hero-main-wrapper {
+  order: 1;
+  flex: 1 1 440px;
+  min-width: 0;
+  height: auto;
+  align-items: flex-start;
+  justify-content: center;
+}
+.hero-section.hero-split .container.hero {
+  height: auto;
+  margin-left: 0;
+  margin-right: 0;
+  text-align: left;
+}
+.hero-section.hero-split .hero-content-block {
+  align-items: flex-start;
+  text-align: left;
+}
+/* re-color the originally-white hero text for the light background */
+.hero-section.hero-split .hero-title-block,
+.hero-section.hero-split .heaidng-style-01,
+.hero-section.hero-split .hero-subtext,
+.hero-section.hero-split .hero-intro-block,
+.hero-section.hero-split .hero-intro-block .heading-style-04,
+.hero-section.hero-split .hero-tag-wrapper,
+.hero-section.hero-split .hero-tag-wrapper .text-l {
+  color: var(--_colors---primary, #0a0a0a) !important;
+}
+/* portrait photo column (right) */
+.hero-section.hero-split .hero-bg {
+  order: 2;
+  position: static;
+  inset: auto;
+  z-index: 0;
+  flex: 0 0 clamp(280px, 38%, 460px);
+  width: clamp(280px, 38%, 460px);
+  max-width: 46%;
+  height: clamp(440px, 56vh, 640px);
+  align-self: center;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius--radius-24, 24px);
+  transform: none !important; /* remove the inline scale(1.4) zoom */
+}
+/* stack on small screens: copy first, photo below */
+@media (max-width: 767px) {
+  .hero-section.hero-split {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-section.hero-split .hero-main-wrapper {
+    flex-basis: auto;
+  }
+  .hero-section.hero-split .hero-bg {
+    flex-basis: auto;
+    width: 100%;
+    max-width: none;
+    height: clamp(340px, 60vw, 460px);
+  }
+}
+/*
+ * Hero copy must be visible immediately on load, not revealed on scroll.
+ * The template ships the hero text with an inline opacity:0 + blur + 50px
+ * translate (a Webflow scroll-in interaction). Force those elements straight
+ * to their final, visible state so nothing is blank before the JS runs.
+ */
+.hero-section.hero-split [style*="opacity:0"] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/*
+ * Homepage navbar now sits on a light hero, so its default white links/logo
+ * are invisible. Force them to the dark primary (logo text included), with
+ * the brand color kept only on hover. Scoped via `.nav-dark` added to the
+ * homepage navbar, so other pages (e.g. the dark About hero) are untouched.
+ */
+.navbar.nav-dark .nav-link,
+.navbar.nav-dark .nav-link span,
+.navbar.nav-dark .nav-link.nav-logo,
+.navbar.nav-dark .nav-link.w--current {
+  color: var(--_colors---primary, #0a0a0a) !important;
+}
+.navbar.nav-dark .nav-link:hover {
+  color: var(--_colors---brand-color, #de322d) !important;
+}
+.navbar.nav-dark .hamburger .top-bar,
+.navbar.nav-dark .hamburger .middle-bar,
+.navbar.nav-dark .hamburger .bottom-bar {
+  background-color: var(--_colors---primary, #0a0a0a) !important;
+}
+
+/*
+ * About-me gallery -> continuous auto-scrolling carousel. The track holds two
+ * identical photo lists; animating it by -50% loops seamlessly. Overrides the
+ * template's static 4-column grid. Pauses on hover and respects reduced-motion.
+ */
+#about .gallery-list-wrapper {
+  overflow: hidden;
+}
+#about .gallery-list-container {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: about-marquee 45s linear infinite;
+  will-change: transform;
+}
+#about .gallery-list-wrapper:hover .gallery-list-container {
+  animation-play-state: paused;
+}
+#about .gallery-image-list {
+  display: flex;
+  flex: 0 0 auto;
+  grid-template-columns: none;
+  gap: 20px;
+  margin-right: 20px;
+  width: auto;
+  height: auto;
+}
+#about .gallery-image-list .image-wrapper {
+  flex: 0 0 auto;
+  width: clamp(230px, 20vw, 320px);
+  height: clamp(300px, 26vw, 430px);
+}
+#about .gallery-image-list .gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes about-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #about .gallery-list-container { animation: none; }
+}
