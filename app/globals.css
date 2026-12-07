@@ -8,9 +8,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide the "Made in Webflow" badge injected at runtime by webflow.js. */
-.w-webflow-badge {
+/* Hide the "Made in Webflow" badge injected at runtime by webflow.js.
+ * High specificity (html body a…) so it beats Webflow's own !important
+ * reset rules regardless of stylesheet load order. */
+html body .w-webflow-badge,
+html body a.w-webflow-badge,
+.w-webflow-badge,
+.w-webflow-badge > img {
   display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /*
