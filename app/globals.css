@@ -194,3 +194,114 @@ html {
 @media (prefers-reduced-motion: reduce) {
   #about .gallery-list-container { animation: none; }
 }
+
+/*
+ * Services list — self-contained hover behavior.
+ *
+ * The ported Webflow interactions (IX2) were leaving this section broken: the
+ * reveal image cards (`.service-item-content`, position:absolute at right:10%)
+ * all stacked on top of each other, every row showed its arrow at once, and
+ * the floating card's description overlapped the heading of the row below
+ * (the overlap visible in the reference). Rather than depend on the flaky
+ * scroll-reveal / hover JS, drive the whole interaction with CSS so it always
+ * matches the clean reference: dim titles at rest, and on row hover the title
+ * brightens, its arrow slides in, and only that row's image card appears.
+ */
+@media (min-width: 992px) {
+  /* Keep the titles visible regardless of the scroll-reveal interaction
+     (the template ships them with inline opacity:0). */
+  .service-section .service-item-wrapper[style*="opacity:0"],
+  .service-section .interaction-main-wrapper[style*="opacity:0"] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  /* Dim every title at rest; brighten only the hovered row. */
+  .service-section .service-name {
+    color: rgba(255, 255, 255, 0.32);
+    transition: color 0.3s ease;
+  }
+  .service-section .service-item-wrapper:hover .service-name {
+    color: #fff;
+  }
+  /* Arrow is hidden until the row is hovered. */
+  .service-section .service-iocn-wrap {
+    opacity: 0;
+    transform: translateX(-12px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .service-section .service-item-wrapper:hover .service-iocn-wrap {
+    opacity: 1;
+    transform: none;
+  }
+  /* Only the hovered row's image + description card is shown, so the cards
+     never stack or overlap the next heading. */
+  .service-section .service-item-content {
+    opacity: 0 !important;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .service-section .service-item-wrapper:hover .service-item-content {
+    opacity: 1 !important;
+    visibility: visible;
+  }
+}
+
+/*
+ * "By the numbers" stats: replace the template's animated % counters with a
+ * clean static 4-up grid (big number, dotted rule, label, description) to
+ * match the approved reference. The `.about-us-counter-block` grid still owns
+ * the responsive column layout (4 -> 2 -> 1); these rules style each cell.
+ */
+.jh-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.jh-stat__num {
+  font-size: clamp(56px, 7vw, 104px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--_colors---primary, #0a0a0a);
+}
+.jh-stat__rule {
+  width: 100%;
+  margin: clamp(12px, 1.4vw, 20px) 0 clamp(14px, 1.6vw, 22px);
+  border-top: 2px dotted rgba(10, 10, 10, 0.28);
+}
+.jh-stat__label {
+  font-size: clamp(18px, 1.4vw, 22px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--_colors---primary, #0a0a0a);
+  margin-bottom: 10px;
+}
+.jh-stat__desc {
+  font-size: clamp(14px, 1vw, 16px);
+  line-height: 1.45;
+  color: rgba(10, 10, 10, 0.55);
+  max-width: 26ch;
+}
+
+/*
+ * Client marquee: the template's brand-logo images are replaced with text
+ * wordmarks (icon + company name). Override the fixed 120px image width and
+ * render them inline so they scroll in the existing marquee track.
+ */
+.marquee-logo.marquee-wordmark {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(20px, 1.6vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--_colors---primary, #0a0a0a);
+}
+.marquee-logo.marquee-wordmark svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
