@@ -208,10 +208,14 @@ html {
  * brightens, its arrow slides in, and only that row's image card appears.
  */
 @media (min-width: 992px) {
-  /* Keep the titles visible regardless of the scroll-reveal interaction
-     (the template ships them with inline opacity:0). */
-  .service-section .service-item-wrapper[style*="opacity:0"],
-  .service-section .interaction-main-wrapper[style*="opacity:0"] {
+  /* Keep the title rows visible regardless of the scroll-reveal interaction.
+     The Webflow IX2 JS applies opacity:0 + blur + translate at runtime (and
+     the browser serializes it as "opacity: 0" with a space, so a [style]
+     attribute match is unreliable) — neutralize it unconditionally. The
+     reveal card stays hidden via its own opacity:0 rule below, since opacity
+     on the wrapper and the card multiply. */
+  .service-section .service-item-wrapper,
+  .service-section .interaction-main-wrapper {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
@@ -253,6 +257,12 @@ html {
  * match the approved reference. The `.about-us-counter-block` grid still owns
  * the responsive column layout (4 -> 2 -> 1); these rules style each cell.
  */
+/* The counter column (`.conter-block`) is a flex column with align-items:
+   flex-start, so children size to content. Force the stats grid to the full
+   container width so the four columns span edge to edge. */
+.about-us-counter-block.jh-stats {
+  width: 100%;
+}
 .jh-stat {
   display: flex;
   flex-direction: column;
